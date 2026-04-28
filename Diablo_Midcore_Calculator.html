@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diablo 4 Death Penalty</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --panel-bg: #111111;
+            --primary-red: #8b0000;
+            --accent-gold: #cda776;
+            --border-dim: #3a2e20;
+            --text-light: #e0e0e0;
+            --text-dim: #888888;
+            --destroy-color: rgba(255, 20, 20, 0.8);
+            --safe-color: rgba(100, 255, 100, 0.15);
+            --slot-bg: #1a1a1a;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-family: 'Cinzel', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            background-image: radial-gradient(circle at center top, #1a0b0b 0%, var(--bg-color) 80%);
+        }
+
+        .container {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-dim);
+            border-radius: 4px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.9), inset 0 0 20px rgba(139, 0, 0, 0.1);
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-dim);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .title-area h1 {
+            color: var(--accent-gold);
+            margin: 0;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Class Toggle */
+        .class-toggle {
+            display: flex;
+            border: 1px solid var(--border-dim);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .toggle-btn {
+            background: #000;
+            color: var(--text-dim);
+            border: none;
+            padding: 8px 16px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            color: var(--text-light);
+        }
+
+        .toggle-btn.active {
+            background: var(--border-dim);
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        /* Slider */
+        .slider-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .slider-wrapper label {
+            color: var(--accent-gold);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            min-width: 45px;
+            text-align: right;
+            text-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
+        }
+
+        /* Improved Cross-Browser Slider Styles */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            width: 200px;
+            margin: 10px 0;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        /* Webkit (Chrome, Edge, Safari) */
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #4a1e1e; /* Brighter, visible dark red track */
+            border: 1px solid var(--accent-gold);
+            border-radius: 4px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 14px;
+            background: var(--primary-red);
+            border: 2px solid var(--accent-gold);
+            cursor: pointer;
+            margin-top: -9px;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(205, 167, 118, 0.8);
+            transition: all 0.2s ease;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            background: #ff3333; /* Brighter pop on hover */
+            transform: scale(1.15);
+            box-shadow: 0 0 15px rgba(205, 167, 118, 1);
+        }
+
+        /* Mozilla (Firefox) */
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #4a1e1e;
+            border: 1px solid var(--accent-gold);
+            border-radius: 4px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        input[type=range]::-moz-range-thumb {
+            height: 24px;
+            width: 14px;
+            background: var(--primary-red);
+            border: 2px solid var(--accent-gold);
+            cursor: pointer;
+            border-radius: 3px;
+            box-shadow: 0 0 10px rgba(205, 167, 118, 0.8);
+            transition: all 0.2s ease;
+        }
+
+        input[type=range]::-moz-range-thumb:hover {
+            background: #ff3333;
+            transform: scale(1.15);
+            box-shadow: 0 0 15px rgba(205, 167, 118, 1);
+        }
+
+        /* Presets */
+        .presets-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .preset-btn {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-dim);
+            color: var(--text-dim);
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preset-btn:hover {
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            background-color: rgba(205, 167, 118, 0.05);
+        }
+
+        .preset-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Visibility & Quote */
+        .hidden {
+            display: none !important;
+        }
+
+        .theme-quote {
+            color: var(--text-dim);
+            font-style: italic;
+            text-align: center;
+            margin: 20px auto 30px auto;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            letter-spacing: 1px;
+            max-width: 500px;
+            transition: all 0.5s ease;
+            text-shadow: 0 0 5px rgba(0,0,0,0.8);
+        }
+
+        /* Inventory Screen Layout */
+        .inventory-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .character-doll {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="%233a2e20" stroke-width="1" fill="none" opacity="0.2"/><path d="M50 10 L50 90 M10 50 L90 50" stroke="%233a2e20" stroke-width="1" opacity="0.2"/></svg>') center/contain no-repeat;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            width: 70px; /* Locked width to prevent flexbox drift */
+        }
+
+        .center-figure {
+            width: 220px; /* Locked width to perfectly center the SVG */
+            height: 480px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+        }
+
+        /* Weapon Slots Area */
+        .weapons-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            padding-top: 10px;
+            border-top: 1px dashed #222;
+        }
+
+        /* Item Slots */
+        .item-slot {
+            width: 64px;
+            height: 84px;
+            background-color: var(--slot-bg);
+            border: 1px solid var(--border-dim);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            transition: all 0.3s ease;
+        }
+
+        .item-slot svg {
+            width: 40px;
+            height: 40px;
+            fill: none;
+            stroke: #444;
+            stroke-width: 1.5;
+            transition: all 0.3s;
+        }
+
+        .slot-label {
+            position: absolute;
+            bottom: -18px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            font-family: sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Result States */
+        .item-slot.destroyed {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.6), inset 0 0 20px rgba(139, 0, 0, 0.4);
+            animation: shatter 0.4s ease forwards;
+        }
+
+        .item-slot.destroyed svg {
+            stroke: var(--primary-red);
+            opacity: 0.3;
+        }
+
+        .item-slot.destroyed svg * {
+            stroke: var(--primary-red);
+        }
+
+        .item-slot.destroyed::after {
+            content: 'X';
+            position: absolute;
+            font-size: 3rem;
+            color: var(--primary-red);
+            font-family: sans-serif;
+            font-weight: bold;
+            opacity: 0.8;
+            text-shadow: 0 0 10px #000;
+        }
+
+        .item-slot.saved {
+            border-color: #556b2f;
+            box-shadow: inset 0 0 15px var(--safe-color);
+        }
+
+        .item-slot.saved svg {
+            stroke: #cda776;
+            opacity: 0.6;
+        }
+
+        .item-slot.saved svg * {
+            stroke: #cda776;
+        }
+
+        @keyframes shatter {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(3deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        /* Action Button */
+        button.action-btn {
+            background-color: var(--bg-color);
+            color: var(--primary-red);
+            border: 1px solid var(--primary-red);
+            padding: 15px 40px;
+            font-size: 1.4rem;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 300px;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.2);
+        }
+
+        button.action-btn:hover {
+            background-color: var(--primary-red);
+            color: var(--text-light);
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.6);
+        }
+
+        button.action-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Status Text */
+        #statusMessage {
+            margin-top: 20px;
+            height: 24px;
+            color: var(--accent-gold);
+            font-style: italic;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .header-controls { flex-direction: column; align-items: stretch; }
+            .character-doll { max-width: 350px; }
+            .center-figure { width: 50px; }
+            .weapons-area { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-controls">
+            <div class="title-area">
+                <h1>Death Penalty</h1>
+            </div>
+
+            <div class="class-toggle">
+                <button class="toggle-btn active" data-class="standard">Standard</button>
+                <button class="toggle-btn" data-class="rogue">Rogue</button>
+                <button class="toggle-btn" data-class="barbarian">Barbarian</button>
+            </div>
+
+            <div class="slider-wrapper">
+                <label>Loss Probability</label>
+                <div class="slider-container">
+                    <input type="range" id="probSlider" min="0" max="100" value="80">
+                    <span class="slider-value" id="probDisplay">80%</span>
+                </div>
+                <div class="presets-container">
+                    <button class="preset-btn" data-val="15">One Hit (15%)</button>
+                    <button class="preset-btn" data-val="40">Hard Fought (40%)</button>
+                    <button class="preset-btn" data-val="80">Careless (80%)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="inventory-screen hidden" id="inventoryScreen">
+            <div class="character-doll">
+                <!-- Left Column -->
+                <div class="column">
+                    <div class="item-slot" id="slot-helm"><div class="slot-label">Helm</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Demonic Horned Helm -->
+                            <path d="M50 15 L40 30 L40 70 C40 85 60 85 60 70 L60 30 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/>
+                            <path d="M50 15 L50 40 M35 45 L65 45 M40 60 L60 60" stroke-width="2"/>
+                            <path d="M40 30 C20 10 10 30 5 60 C15 40 30 40 40 45" fill="none" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M60 30 C80 10 90 30 95 60 C85 40 70 40 60 45" fill="none" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="45" cy="52" r="2" fill="none" />
+                            <circle cx="55" cy="52" r="2" fill="none" />
+                        </svg>
+                    </div>
+                    <div class="item-slot" id="slot-chest"><div class="slot-label">Chest</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Ornate Heavy Plate -->
+                            <path d="M30 15 L70 15 L85 40 L75 85 L50 95 L25 85 L15 40 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/>
+                            <path d="M50 15 L50 95 M30 15 L50 35 L70 15 M22 55 L78 55 M25 75 L75 75 M35 88 L35 75 M65 88 L65 75" stroke-width="2"/>
+                            <circle cx="50" cy="45" r="8" fill="none" stroke-width="2"/>
+                            <path d="M47 45 L53 45 M50 42 L50 48" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="item-slot" id="slot-gloves"><div class="slot-label">Gloves</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Clawed Gauntlets -->
+                            <path d="M30 50 L30 85 L70 85 L70 50 L85 30 L70 30 L65 10 L55 10 L45 5 L35 10 L30 30 L15 30 Z" fill="rgba(0,0,0,0.4)" stroke-linejoin="round" stroke-width="2"/>
+                            <path d="M50 5 L50 50 M65 10 L60 50 M35 10 L40 50 M30 65 L70 65 M30 75 L70 75" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="item-slot" id="slot-pants"><div class="slot-label">Pants</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Tassets and Cuisses -->
+                            <path d="M25 15 L75 15 L85 45 L65 90 L50 55 L35 90 L15 45 Z" fill="rgba(0,0,0,0.4)" stroke-linejoin="round" stroke-width="2"/>
+                            <path d="M25 15 L50 40 L75 15 M50 40 L50 55 M20 40 L40 40 M60 40 L80 40 M30 75 L42 75 M58 75 L70 75" stroke-width="2"/>
+                            <circle cx="50" cy="25" r="4" fill="none" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="item-slot" id="slot-boots"><div class="slot-label">Boots</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Spiked Sabatons -->
+                            <path d="M35 40 L35 85 L10 85 L10 65 L25 55 Z M65 40 L65 85 L90 85 L90 65 L75 55 Z" fill="rgba(0,0,0,0.4)" stroke-linejoin="round" stroke-width="2"/>
+                            <path d="M10 85 L5 75 M90 85 L95 75 M35 60 L15 60 M65 60 L85 60 M35 75 L15 75 M65 75 L85 75" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="center-figure">
+                    <!-- Stylized Mephisto / Prime Evil Centerpiece -->
+                    <svg width="200" height="400" viewBox="0 0 200 400" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="mephistoGlow" cx="50%" cy="40%" r="50%">
+                                <stop offset="0%" stop-color="rgba(139, 0, 0, 0.45)"/>
+                                <stop offset="60%" stop-color="rgba(80, 0, 0, 0.15)"/>
+                                <stop offset="100%" stop-color="rgba(0, 0, 0, 0)"/>
+                            </radialGradient>
+                            <filter id="soulGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                        </defs>
+                        
+                        <g transform="translate(0, 40)">
+                            <!-- Blood/Hate Aura -->
+                            <ellipse cx="100" cy="120" rx="95" ry="140" fill="url(#mephistoGlow)" />
+                            
+                            <!-- Tendrils & Lower Chaos Body -->
+                            <path d="M100,260 C60,320 20,300 10,360 C50,320 80,360 100,380 C120,360 150,320 190,360 C180,300 140,320 100,260 Z" fill="#080404" stroke="#250505" stroke-width="2"/>
+                            <path d="M70,220 Q20,280 5,230 M130,220 Q180,280 195,230 M85,250 Q40,320 30,380 M115,250 Q160,320 170,380" fill="none" stroke="#500" stroke-width="2" opacity="0.6"/>
+
+                            <!-- Exposed Spinal Column -->
+                            <path d="M100,90 L100,280" stroke="#111" stroke-width="12" stroke-linecap="round"/>
+                            <path d="M100,90 L100,280" stroke="#a08b73" stroke-width="4" stroke-dasharray="10 8"/>
+                            <path d="M90,150 L110,150 M88,180 L112,180 M92,210 L108,210 M86,240 L114,240 M90,270 L110,270" stroke="#a08b73" stroke-width="2"/>
+
+                            <!-- Skeletal Ribcage -->
+                            <g stroke="#a08b73" stroke-width="3" fill="none">
+                                <path d="M100,120 Q50,110 40,160 Q70,155 100,140" />
+                                <path d="M100,120 Q150,110 160,160 Q130,155 100,140" />
+                                
+                                <path d="M100,150 Q40,140 30,190 Q60,185 100,170" />
+                                <path d="M100,150 Q160,140 170,190 Q140,185 100,170" />
+                                
+                                <path d="M100,180 Q50,175 45,220 Q70,210 100,195" />
+                                <path d="M100,180 Q150,175 155,220 Q130,210 100,195" />
+                            </g>
+
+                            <!-- Flayed Shoulders / Mantle -->
+                            <path d="M100,100 Q40,90 20,40 Q50,60 100,75 Q150,60 180,40 Q160,90 100,100 Z" fill="#150505" stroke="#3a0c0c" stroke-width="3"/>
+                            <!-- Shoulder spikes -->
+                            <path d="M35,65 L15,10 L45,45 M165,65 L185,10 L155,45" fill="none" stroke="#8b0000" stroke-width="3"/>
+
+                            <!-- Skull Base -->
+                            <polygon points="100,110 75,70 85,35 115,35 125,70" fill="#101010" stroke="#a08b73" stroke-width="2"/>
+                            
+                            <!-- Mephisto's Sweeping Horns -->
+                            <path d="M85,35 C40,-5 10,40 5,100 C25,75 50,65 75,65" fill="none" stroke="#a08b73" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M115,35 C160,-5 190,40 195,100 C175,75 150,65 125,65" fill="none" stroke="#a08b73" stroke-width="7" stroke-linecap="round"/>
+                            
+                            <!-- Corrupted Crown/Crest -->
+                            <path d="M85,35 L90,10 L100,25 L110,10 L115,35" fill="none" stroke="#a08b73" stroke-width="3"/>
+
+                            <!-- Glowing Forehead Stone / Magic -->
+                            <circle cx="100" cy="45" r="5" fill="#ffd700" filter="url(#soulGlow)"/>
+                            <path d="M100,45 L100,20 M90,45 L75,40 M110,45 L125,40" stroke="#ffd700" stroke-width="1.5" opacity="0.6"/>
+
+                            <!-- Eyes of Hate -->
+                            <polygon points="82,60 92,65 85,70" fill="#ff2222" filter="url(#soulGlow)"/>
+                            <polygon points="118,60 108,65 115,70" fill="#ff2222" filter="url(#soulGlow)"/>
+
+                            <!-- Skeletal Jaw & Fangs -->
+                            <path d="M85,85 L100,105 L115,85" fill="none" stroke="#a08b73" stroke-width="3"/>
+                            <line x1="90" y1="85" x2="90" y2="95" stroke="#101010" stroke-width="2"/>
+                            <line x1="100" y1="85" x2="100" y2="100" stroke="#101010" stroke-width="2"/>
+                            <line x1="110" y1="85" x2="110" y2="95" stroke="#101010" stroke-width="2"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Right Column -->
+                <div class="column right-column">
+                    <div class="item-slot" id="slot-amulet"><div class="slot-label">Amulet</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Demonic Eye Amulet -->
+                            <circle cx="50" cy="65" r="18" fill="none" stroke-width="2"/>
+                            <path d="M50 47 L15 15 M50 47 L85 15 M20 15 L40 15 M80 15 L60 15" fill="none" stroke-width="2" stroke-dasharray="6 4"/>
+                            <path d="M38 65 Q50 50 62 65 Q50 80 38 65 Z" fill="rgba(139, 0, 0, 0.4)" stroke-width="1.5"/>
+                            <circle cx="50" cy="65" r="4" fill="#ffd700"/>
+                        </svg>
+                    </div>
+                    <div class="item-slot" id="slot-ring1"><div class="slot-label">Ring 1</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Jagged Signet -->
+                            <ellipse cx="50" cy="50" rx="30" ry="20" fill="none" stroke-width="2" />
+                            <ellipse cx="50" cy="50" rx="40" ry="28" fill="none" stroke-width="2" />
+                            <path d="M50 15 L60 30 L50 40 L40 30 Z" fill="rgba(205, 167, 118, 0.4)" stroke-width="1.5"/>
+                            <path d="M40 30 L20 20 M60 30 L80 20 M50 40 L50 78 M10 50 L20 50 M90 50 L80 50" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                    <div class="item-slot" id="slot-ring2"><div class="slot-label">Ring 2</div>
+                        <svg viewBox="0 0 100 100">
+                            <!-- Bone Band -->
+                            <ellipse cx="50" cy="50" rx="30" ry="20" fill="none" stroke-width="2" stroke-dasharray="8 4"/>
+                            <ellipse cx="50" cy="50" rx="40" ry="28" fill="none" stroke-width="2" />
+                            <circle cx="50" cy="22" r="10" fill="rgba(139, 0, 0, 0.4)" stroke-width="1.5"/>
+                            <path d="M43 22 L57 22 M50 15 L50 29" stroke-width="1.5"/>
+                            <path d="M15 65 L25 55 M85 65 L75 55 M50 78 L50 90" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Weapons Area -->
+            <div class="weapons-area" id="weaponsContainer">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <div id="bottomContainer" style="display: flex; flex-direction: column; align-items: center;">
+            <div id="quoteElement" class="theme-quote">
+                <!-- Injected via JS -->
+            </div>
+            <button class="action-btn" id="deathBtn">I Died</button>
+            <div id="statusMessage"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // SVG Definitions for Weapons
+        const icons = {
+            sword1h: '<svg viewBox="0 0 100 100"><path d="M40 85 L60 85 L55 70 L45 70 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/><path d="M30 70 L70 70 L65 60 L35 60 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/><path d="M45 60 L55 60 L50 10 Z" fill="rgba(0,0,0,0.2)" stroke-width="2"/><path d="M50 10 L50 85" stroke-width="1"/></svg>',
+            
+            sword2h: '<svg viewBox="0 0 100 100"><path d="M45 95 L55 95 L50 80 Z" fill="none" stroke-width="2"/><path d="M20 80 L80 80 L75 70 L25 70 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/><path d="M40 70 L60 70 L50 5 Z" fill="rgba(0,0,0,0.2)" stroke-width="2"/><path d="M50 5 L50 95 M20 80 L20 70 M80 80 L80 70" stroke-width="1.5"/></svg>',
+            
+            bow: '<svg viewBox="0 0 100 100"><path d="M50 5 C20 5 10 30 10 50 C10 70 20 95 50 95" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M50 5 L15 50 L50 95" fill="none" stroke-width="1" stroke-dasharray="4 2"/><path d="M10 50 L30 50" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="rgba(0,0,0,0.4)" stroke-width="2"/></svg>',
+            
+            hammer: '<svg viewBox="0 0 100 100"><path d="M45 95 L55 95 L55 40 L45 40 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/><path d="M20 40 L80 40 L85 10 L15 10 Z" fill="rgba(0,0,0,0.4)" stroke-width="2"/><path d="M15 10 L85 40 M85 10 L15 40" stroke-width="1"/><circle cx="50" cy="25" r="6" fill="none" stroke-width="2"/></svg>',
+            
+            offhand: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="rgba(0,0,0,0.4)" stroke-width="2"/><circle cx="50" cy="50" r="25" fill="none" stroke-width="1" stroke-dasharray="4 4"/><path d="M50 15 L50 85 M15 50 L85 50 M25 25 L75 75 M25 75 L75 25" stroke-width="1.5"/><circle cx="50" cy="50" r="8" fill="rgba(139, 0, 0, 0.4)" stroke-width="2"/></svg>'
+        };
+
+        const weaponConfigurations = {
+            standard: [
+                { id: 'wpn-main', label: 'Main Hand', icon: icons.sword1h },
+                { id: 'wpn-off', label: 'Off-Hand / 2H', icon: icons.offhand }
+            ],
+            rogue: [
+                { id: 'wpn-ranged', label: 'Ranged', icon: icons.bow },
+                { id: 'wpn-melee1', label: 'Melee 1', icon: icons.sword1h },
+                { id: 'wpn-melee2', label: 'Melee 2', icon: icons.sword1h }
+            ],
+            barbarian: [
+                { id: 'wpn-bludgeon', label: '2H Bludgeon', icon: icons.hammer },
+                { id: 'wpn-slash', label: '2H Slash', icon: icons.sword2h },
+                { id: 'wpn-1h1', label: '1H Wpn 1', icon: icons.sword1h },
+                { id: 'wpn-1h2', label: '1H Wpn 2', icon: icons.sword1h }
+            ]
+        };
+
+        // DOM Elements
+        const probSlider = document.getElementById('probSlider');
+        const probDisplay = document.getElementById('probDisplay');
+        const deathBtn = document.getElementById('deathBtn');
+        const toggleBtns = document.querySelectorAll('.toggle-btn');
+        const weaponsContainer = document.getElementById('weaponsContainer');
+        const statusMessage = document.getElementById('statusMessage');
+        const invScreen = document.getElementById('inventoryScreen');
+        const quoteElement = document.getElementById('quoteElement');
+        const bottomContainer = document.getElementById('bottomContainer');
+
+        let currentClass = 'standard';
+
+        // Thematic Quotes
+        const quotes = [
+            `"Flesh is fragile, steel is brittle.<br>In the fiery wake of Hatred, all turns to ash."`,
+            `"Even the brightest Light casts the darkest shadows.<br>Your artifacts are claimed by the void."`,
+            `"Death is not an escape.<br>It is a toll exacted upon the soul and the steel."`,
+            `"The Prime Evils feast upon your failures.<br>What you gathered in hubris is lost in ruin."`,
+            `"Sanctuary offers no solace.<br>Your meager armaments shatter against the encroaching dark."`,
+            `"To face the Lords of Hell is to court destruction.<br>Pay the tithe of your vanity."`,
+            `"Blood is the key, and death is the door.<br>Leave your worldly possessions at the threshold."`
+        ];
+
+        function setRandomQuote() {
+            const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+            quoteElement.innerHTML = randomQuote;
+        }
+
+        // Initialization
+        function renderWeapons(layoutType) {
+            weaponsContainer.innerHTML = '';
+            weaponConfigurations[layoutType].forEach(wpn => {
+                const slot = document.createElement('div');
+                slot.className = 'item-slot wpn-slot';
+                slot.id = wpn.id;
+                slot.innerHTML = `
+                    <div class="slot-label">${wpn.label}</div>
+                    ${wpn.icon}
+                `;
+                weaponsContainer.appendChild(slot);
+            });
+        }
+        
+        renderWeapons(currentClass); // Initial load
+        setRandomQuote(); // Populate initial quote before first death
+
+        // Event Listeners
+        probSlider.addEventListener('input', (e) => {
+            probDisplay.textContent = `${e.target.value}%`;
+        });
+
+        // Preset Button Listeners
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const val = e.target.getAttribute('data-val');
+                probSlider.value = val;
+                probDisplay.textContent = `${val}%`;
+            });
+        });
+
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Update active state
+                toggleBtns.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                // Update layout
+                currentClass = e.target.getAttribute('data-class');
+                renderWeapons(currentClass);
+                
+                // Reset visual states when switching classes
+                resetSlots();
+                statusMessage.textContent = '';
+            });
+        });
+
+        deathBtn.addEventListener('click', executeDeathPenalty);
+
+        // Core Logic
+        function resetSlots() {
+            document.querySelectorAll('.item-slot').forEach(slot => {
+                slot.classList.remove('destroyed', 'saved');
+            });
+        }
+
+        function executeDeathPenalty() {
+            // Set a new quote every time they die
+            setRandomQuote();
+
+            // Reveal inventory and move quote on first click
+            if (invScreen.classList.contains('hidden')) {
+                invScreen.classList.remove('hidden');
+                quoteElement.style.margin = "30px auto 0 auto";
+                bottomContainer.appendChild(quoteElement);
+            }
+
+            const probability = parseInt(probSlider.value, 10);
+            const allSlots = document.querySelectorAll('.item-slot');
+            let destroyedCount = 0;
+
+            resetSlots();
+            statusMessage.textContent = 'Calculating fate...';
+
+            // Introduce a slight stagger for dramatic effect
+            allSlots.forEach((slot, index) => {
+                setTimeout(() => {
+                    const roll = Math.floor(Math.random() * 100) + 1;
+                    if (roll <= probability) {
+                        slot.classList.add('destroyed');
+                        destroyedCount++;
+                    } else {
+                        slot.classList.add('saved');
+                    }
+
+                    // Update status text on final iteration
+                    if (index === allSlots.length - 1) {
+                        if (destroyedCount === 0) {
+                            statusMessage.textContent = "The Gods Smiled Upon You - No Gear Lost";
+                        } else {
+                            statusMessage.textContent = `${destroyedCount} items claimed by the void.`;
+                        }
+                    }
+                }, index * 80); // 80ms stagger per item
+            });
+        }
+    </script>
+</body>
+</html>
